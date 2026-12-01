@@ -1,0 +1,314 @@
+{
+ "et-break-16.webp": [
+  1600,
+  1067
+ ],
+ "et-break-17.webp": [
+  1600,
+  1067
+ ],
+ "et-break-18.webp": [
+  1600,
+  1067
+ ],
+ "et-break-19.webp": [
+  1600,
+  1067
+ ],
+ "et-break-20.webp": [
+  1600,
+  1067
+ ],
+ "et-break.webp": [
+  1600,
+  1067
+ ],
+ "et-dark-fresh.webp": [
+  720,
+  960
+ ],
+ "et-dark-main.webp": [
+  720,
+  960
+ ],
+ "et-dark-settings.webp": [
+  720,
+  960
+ ],
+ "et-dark-tick-1.webp": [
+  720,
+  960
+ ],
+ "et-dark-tick-2.webp": [
+  720,
+  960
+ ],
+ "et-dark-tick-3.webp": [
+  720,
+  960
+ ],
+ "et-dark-toast-17.webp": [
+  920,
+  260
+ ],
+ "et-dark-toast-18.webp": [
+  920,
+  260
+ ],
+ "et-dark-toast-19.webp": [
+  920,
+  260
+ ],
+ "et-dark-toast-20.webp": [
+  920,
+  260
+ ],
+ "et-dark-toast.webp": [
+  920,
+  260
+ ],
+ "et-light-fresh.webp": [
+  720,
+  960
+ ],
+ "et-light-main.webp": [
+  720,
+  960
+ ],
+ "et-light-settings.webp": [
+  720,
+  960
+ ],
+ "et-light-tick-1.webp": [
+  720,
+  960
+ ],
+ "et-light-tick-2.webp": [
+  720,
+  960
+ ],
+ "et-light-tick-3.webp": [
+  720,
+  960
+ ],
+ "et-light-toast-17.webp": [
+  920,
+  260
+ ],
+ "et-light-toast-18.webp": [
+  920,
+  260
+ ],
+ "et-light-toast-19.webp": [
+  920,
+  260
+ ],
+ "et-light-toast-20.webp": [
+  920,
+  260
+ ],
+ "et-light-toast.webp": [
+  920,
+  260
+ ],
+ "sn-dark-drawer.webp": [
+  760,
+  1200
+ ],
+ "sn-dark-font.webp": [
+  760,
+  1200
+ ],
+ "sn-dark-main.webp": [
+  760,
+  1200
+ ],
+ "sn-dark-settings.webp": [
+  760,
+  1200
+ ],
+ "sn-dark-type-1.webp": [
+  760,
+  1200
+ ],
+ "sn-dark-type-2.webp": [
+  760,
+  1200
+ ],
+ "sn-dark-type-3.webp": [
+  760,
+  1200
+ ],
+ "sn-dark-type-4.webp": [
+  760,
+  1200
+ ],
+ "sn-dark-type-5.webp": [
+  760,
+  1200
+ ],
+ "sn-light-drawer.webp": [
+  760,
+  1200
+ ],
+ "sn-light-font.webp": [
+  760,
+  1200
+ ],
+ "sn-light-main.webp": [
+  760,
+  1200
+ ],
+ "sn-light-settings.webp": [
+  760,
+  1200
+ ],
+ "sn-light-type-1.webp": [
+  760,
+  1200
+ ],
+ "sn-light-type-2.webp": [
+  760,
+  1200
+ ],
+ "sn-light-type-3.webp": [
+  760,
+  1200
+ ],
+ "sn-light-type-4.webp": [
+  760,
+  1200
+ ],
+ "sn-light-type-5.webp": [
+  760,
+  1200
+ ],
+ "wn-dark-about.webp": [
+  1240,
+  1224
+ ],
+ "wn-dark-editor.webp": [
+  1360,
+  1224
+ ],
+ "wn-dark-grid.webp": [
+  1600,
+  1077
+ ],
+ "wn-dark-note-b.webp": [
+  560,
+  520
+ ],
+ "wn-dark-note-c.webp": [
+  560,
+  520
+ ],
+ "wn-dark-note-d.webp": [
+  560,
+  520
+ ],
+ "wn-dark-note.webp": [
+  560,
+  520
+ ],
+ "wn-dark-pile-1.webp": [
+  560,
+  544
+ ],
+ "wn-dark-pile-2.webp": [
+  560,
+  544
+ ],
+ "wn-dark-settings.webp": [
+  1240,
+  1224
+ ],
+ "wn-dark-type-1.webp": [
+  560,
+  520
+ ],
+ "wn-dark-type-2.webp": [
+  560,
+  520
+ ],
+ "wn-dark-type-3.webp": [
+  560,
+  520
+ ],
+ "wn-dark-type-4.webp": [
+  560,
+  520
+ ],
+ "wn-dark-type-5.webp": [
+  560,
+  520
+ ],
+ "wn-dark-type-6.webp": [
+  560,
+  520
+ ],
+ "wn-light-about.webp": [
+  1240,
+  1224
+ ],
+ "wn-light-editor.webp": [
+  1360,
+  1224
+ ],
+ "wn-light-grid.webp": [
+  1600,
+  1077
+ ],
+ "wn-light-note-b.webp": [
+  560,
+  520
+ ],
+ "wn-light-note-c.webp": [
+  560,
+  520
+ ],
+ "wn-light-note-d.webp": [
+  560,
+  520
+ ],
+ "wn-light-note.webp": [
+  560,
+  520
+ ],
+ "wn-light-pile-1.webp": [
+  560,
+  544
+ ],
+ "wn-light-pile-2.webp": [
+  560,
+  544
+ ],
+ "wn-light-settings.webp": [
+  1240,
+  1224
+ ],
+ "wn-light-type-1.webp": [
+  560,
+  520
+ ],
+ "wn-light-type-2.webp": [
+  560,
+  520
+ ],
+ "wn-light-type-3.webp": [
+  560,
+  520
+ ],
+ "wn-light-type-4.webp": [
+  560,
+  520
+ ],
+ "wn-light-type-5.webp": [
+  560,
+  520
+ ],
+ "wn-light-type-6.webp": [
+  560,
+  520
+ ]
+}

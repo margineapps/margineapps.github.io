@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 21 100 100" width="512" height="512"><defs>
+<!-- The mark for light backgrounds: the same M and the same light and
+     shade as margine-mark.svg, in a deeper antique gold so it holds up on
+     paper. The original pale champagne is for dark backgrounds. -->
+<linearGradient id="leg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7A6337"/><stop offset=".45" stop-color="#B0925A"/><stop offset="1" stop-color="#8E7444"/></linearGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A3B22"/><stop offset="1" stop-color="#655032"/></linearGradient>
+<linearGradient id="lit" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C7AA70"/><stop offset=".6" stop-color="#A3854E"/><stop offset="1" stop-color="#BE9F64"/></linearGradient>
+<mask id="under" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="140"><rect width="140" height="140" fill="#fff"/><polygon points="28,30 46,30 79,88 61,88" fill="none" stroke="#000" stroke-width="2.6"/><polygon points="61,88 79,88 112,30 94,30" fill="none" stroke="#000" stroke-width="2.6"/></mask><mask id="top" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="140"><rect width="140" height="140" fill="#fff"/><polygon points="61,88 79,88 112,30 94,30" fill="none" stroke="#000" stroke-width="2.6"/></mask>
+</defs>
+<g mask="url(#under)"><rect x="28" y="30" width="18" height="82" fill="url(#leg)"/><rect x="94" y="30" width="18" height="82" fill="url(#leg)"/></g>
+<polygon points="28,30 46,30 79,88 61,88" fill="url(#shade)" mask="url(#under)"/>
+<polygon points="61,88 79,88 112,30 94,30" fill="url(#lit)" mask="url(#top)"/></svg>

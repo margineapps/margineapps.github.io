@@ -1,0 +1,1434 @@
+/* margineapps.com
+   The same "paper" look as the apps (WallNote's): warm neutrals, Windows
+   11's Segoe UI Variable, rounded cards, springy motion. Champagne is the
+   brand's own colour, used sparingly; each app's page and card take that
+   app's colour. Light and dark follow the visitor's system setting. */
+
+:root {
+  --bg: #F5F3EF;
+  --surface: #FFFFFF;
+  --surface-2: #FAF9F6;
+  --ink: #1F1C18;
+  --ink-2: rgba(31, 28, 24, .68);       /* 5.3:1 on --bg */
+  --ink-3: rgba(31, 28, 24, .56);       /* 4.6:1 on --bg */
+  --line: rgba(31, 28, 24, .09);
+  --line-2: rgba(31, 28, 24, .16);
+  --fill: rgba(40, 32, 20, .06);
+  --champagne: #75613C;                 /* brand gold, dark enough for text: 5.3:1 */
+  --glow: rgba(196, 160, 96, .30);      /* the champagne light at the top of the page */
+  --glow-2: rgba(196, 160, 96, .10);
+  --night: #0C0C0E;                     /* the logo's background */
+  --shadow-card: 0 .5px 0 rgba(0,0,0,.03), 0 1px 3px rgba(0,0,0,.05), 0 20px 44px -22px rgba(40,28,10,.28);
+  --shadow-lift: 0 1px 2px rgba(0,0,0,.05), 0 30px 60px -24px rgba(40,28,10,.38);
+  --shadow-shot: 0 1px 2px rgba(0,0,0,.08), 0 26px 60px -22px rgba(30,22,10,.38);
+  --spring: cubic-bezier(.32, .72, 0, 1);
+  --ease: cubic-bezier(.25, .1, .25, 1);
+  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  /* The little desktops' wallpaper: an original picture in the style of
+     Windows 11's default (scripts/make-wallpaper.cjs), a light and a dark one */
+  --wall: url("assets/img/wall-light.webp") center 70% / cover no-repeat, #BED5EE;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151413;
+    --surface: #201E1C;
+    --surface-2: #1B1A18;
+    --ink: #F3EFE9;
+    --ink-2: rgba(243, 239, 233, .70);
+    --ink-3: rgba(243, 239, 233, .55);
+    --line: rgba(255, 240, 220, .09);
+    --line-2: rgba(255, 240, 220, .16);
+    --fill: rgba(255, 240, 220, .06);
+    --champagne: #D2C09A;
+    --glow: rgba(210, 192, 154, .21);   /* as on the closing band */
+    --glow-2: rgba(210, 192, 154, .07);
+    --shadow-card: 0 0 0 .5px rgba(255,255,255,.05), 0 1px 3px rgba(0,0,0,.4), 0 20px 44px -22px rgba(0,0,0,.75);
+    --shadow-lift: 0 0 0 .5px rgba(255,255,255,.07), 0 30px 60px -24px rgba(0,0,0,.85);
+    --shadow-shot: 0 0 0 .5px rgba(255,255,255,.06), 0 26px 60px -22px rgba(0,0,0,.85);
+    --wall: url("assets/img/wall-dark.webp") center 70% / cover no-repeat, #081329;
+  }
+}
+
+/* Each app's colour arrives as a light/dark pair */
+[style*="--app-l"] { --app: var(--app-l); --app-ink: var(--ink-l); }
+@media (prefers-color-scheme: dark) {
+  [style*="--app-l"] { --app: var(--app-d); --app-ink: var(--ink-d); }
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Like the apps: double-clicking a heading or dragging across a button
+     doesn't highlight the page. The few things people need to copy (folder
+     paths, file names, the email address, the privacy page) still can be. */
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+code, .steps strong, .copyable, .page {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+}
+
+/* Margine's own highlight, not the browser's blue */
+::selection { background: color-mix(in srgb, var(--champagne) 32%, transparent); color: var(--ink); }
+
+/* Screenshots and icons don't come loose when dragged */
+img { -webkit-user-drag: none; }
+
+img, picture { display: block; max-width: 100%; height: auto; }
+picture img { width: 100%; }
+a { color: inherit; }
+code { font: .92em/1.4 "Cascadia Code", Consolas, ui-monospace, monospace; padding: .1em .35em; border-radius: 6px; background: var(--fill); }
+
+.wrap { width: min(1160px, 100% - 48px); margin-inline: auto; }
+
+kbd {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 0 .42em;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ink) 18%, transparent), 0 0 0 .5px color-mix(in srgb, var(--ink) 16%, transparent);
+  color: var(--ink);
+  font: 600 .8em/1.65 var(--font);
+  text-align: center;
+  vertical-align: .08em;
+}
+
+:focus-visible { outline: 2.5px solid color-mix(in srgb, var(--champagne) 75%, transparent); outline-offset: 3px; border-radius: 10px; }
+
+/* The closing band's champagne light, falling from the top of every page
+   behind the header and the headline */
+.top-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  height: 900px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 62% at 50% 0%, var(--glow), transparent 72%),
+    radial-gradient(ellipse 90% 100% at 50% 0%, var(--glow-2), transparent 70%);
+}
+
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip:focus { top: 12px; }
+
+.eyebrow {
+  margin: 0 0 16px;
+  color: var(--champagne);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------ header */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  transition: background .3s var(--ease), box-shadow .3s var(--ease);
+}
+
+/* Clear over the hero; frosted once the page scrolls (site.js) */
+.scrolled .site-header {
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.header-row { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+
+.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand img { width: 26px; height: 26px; }
+.site-footer .brand img { width: 24px; height: 24px; }
+
+/* Spaced capitals, as on the logo sheet. A system serif until the licensed
+   wordmark font is chosen. */
+.wordmark {
+  font: 500 15px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: .34em;
+  margin-right: -.34em;
+  color: var(--ink);
+}
+
+.header-end { display: flex; align-items: center; gap: 10px; }
+
+.nav { display: flex; gap: 4px; }
+
+/* On an app's page: Download joins the header once the big button has
+   scrolled away (site.js), sliding in rather than popping */
+.header-cta {
+  display: none;
+}
+
+.js .header-cta {
+  display: inline-flex;
+  opacity: 0;
+  visibility: hidden;
+  translate: 8px 0;
+  transition: opacity .25s var(--ease), translate .45s var(--spring), visibility 0s linear .25s, transform .25s var(--spring), filter .15s var(--ease), box-shadow .4s var(--ease);
+}
+
+.show-cta .header-cta {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition: opacity .25s var(--ease), translate .45s var(--spring), visibility 0s, transform .25s var(--spring), filter .15s var(--ease), box-shadow .4s var(--ease);
+}
+
+.nav a {
+  padding: 8px 13px;
+  border-radius: 10px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  font-weight: 550;
+  text-decoration: none;
+  transition: background .15s var(--ease), color .15s var(--ease);
+}
+
+.nav a:hover { background: var(--fill); color: var(--ink); }
+
+/* ------------------------------------------------------------ buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 14px;
+  font: 600 15.5px/1 var(--font);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .25s var(--spring), filter .15s var(--ease), box-shadow .4s var(--ease), background .15s var(--ease);
+}
+
+.btn:active { transform: scale(.96); }
+.btn svg { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+
+.btn-sm { height: 38px; padding: 0 15px; gap: 7px; border-radius: 11px; font-size: 14.5px; }
+.btn-sm svg { width: 16px; height: 16px; }
+
+.btn-lg { height: 56px; padding: 0 30px; gap: 10px; border-radius: 16px; font-size: 17px; }
+.btn-lg svg { width: 20px; height: 20px; }
+
+/* "See the apps" points down to them, and nudges that way on hover */
+.arrow-down { transition: translate .4s var(--spring); }
+.btn:hover .arrow-down { translate: 0 3px; }
+
+.btn-dark { background: var(--ink); color: var(--bg); box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 10px 24px -12px rgba(0,0,0,.45); }
+.btn-dark:hover { filter: brightness(1.18); }
+
+.btn-ghost { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+.btn-ghost:hover { background: var(--fill); }
+
+.btn-light { background: #F3EFE9; color: #1F1C18; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.btn-light:hover { filter: brightness(1.05); }
+
+/* The app's own colour, with WallNote's lit top edge */
+.btn-app {
+  background: var(--app);
+  color: var(--app-ink);
+  box-shadow: 0 1px 2px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(0,0,0,.12);
+}
+
+.btn-app:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--app) 75%, transparent), inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(0,0,0,.12);
+}
+
+/* ------------------------------------------------------------ hero */
+
+.hero { padding: 76px 0 24px; }
+
+.hero-copy { text-align: center; }
+
+.hero h1 {
+  margin: 0 auto;
+  font: 700 clamp(40px, 6.4vw, 80px)/1.02 var(--font-display);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+/* One sentence per line, each wrapped evenly on a phone, so no word is
+   ever left alone on the last line */
+.hero h1 span { display: block; text-wrap: balance; }
+
+.lede {
+  margin: 26px auto 0;
+  max-width: 36em;
+  color: var(--ink-2);
+  font-size: 19px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+
+/* Three short promises, answered before anyone has to ask */
+.trust {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  font-weight: 550;
+}
+
+.trust li { display: inline-flex; align-items: center; gap: 7px; }
+.trust svg { width: 16px; height: 16px; fill: none; stroke: var(--champagne); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The pictures: a calm Windows desktop with the apps at work on it */
+.scene { margin-top: 60px; }
+
+.scene-screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 26px;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-lift);
+}
+
+.wall-bg { position: absolute; inset: 0; z-index: -1; background: var(--wall); }
+
+/* One picture per slide, stacked; the one showing has .on (site.js) */
+.scene-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s var(--ease); }
+.scene-slide.on { opacity: 1; }
+
+/* The pieces of a picture or tour step. Each one's place comes inline from
+   src/scenes.js or an app's tour; see `piece` in scripts/build.js. */
+.piece { position: absolute; rotate: var(--turn, 0deg); }
+.piece-note img { border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 12px 26px -12px rgba(0,0,0,.4); }
+.piece-window img { border-radius: 9px; box-shadow: 0 1px 3px rgba(0,0,0,.16), 0 22px 44px -16px rgba(0,0,0,.5); }
+/* A panel flush against the right edge, as SideNote is on screen */
+.piece-edge img { filter: drop-shadow(0 20px 34px rgba(0,0,0,.3)); }
+/* A screenshot that fills the whole screen (EyeTimer's break) */
+.piece-full, .piece-full img { width: 100%; height: 100%; }
+.piece-full img { object-fit: cover; }
+
+/* Frames: real screenshots in one spot, each appearing at its moment (--f),
+   later ones on top: a note being typed, a stack flipping */
+.piece-frames > picture { position: absolute; inset: 0; }
+.piece-frames > picture:first-child { position: relative; }
+.frames-note img { border-radius: 8px; }
+.frames-note > picture:first-child img { box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 12px 26px -12px rgba(0,0,0,.4); }
+/* Only the bottom frame casts the shadow: the ones laid over it would
+   otherwise stack theirs into a dark smudge */
+.frames-stack > picture:first-child img { filter: drop-shadow(0 12px 18px rgba(0,0,0,.28)); }
+/* SideNote's notepad against the edge, typed into */
+.frames-edge > picture:first-child img { filter: drop-shadow(0 20px 34px rgba(0,0,0,.3)); }
+/* A window (EyeTimer's), ticking */
+.frames-window img { border-radius: 9px; }
+.frames-window > picture:first-child img { box-shadow: 0 1px 3px rgba(0,0,0,.16), 0 22px 44px -16px rgba(0,0,0,.5); }
+/* EyeTimer's break: the whole screen, taskbar included, as on a real PC */
+.frames-full { z-index: 2; }
+.frames-full, .frames-full > picture, .frames-full img { width: 100%; height: 100%; }
+.frames-full img { object-fit: cover; }
+/* EyeTimer's pop-up, on top of everything */
+.frames-toast { z-index: 2; }
+
+/* Keys being pressed, shown big for a moment */
+.piece-keys {
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  padding: 1.6cqw 2.2cqw;
+  border-radius: 2.4cqw;
+  transform: translate(-50%, -50%);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px var(--line), 0 1.6cqw 4cqw -1cqw rgba(0, 0, 0, .35);
+}
+
+.piece-keys kbd { min-width: 6.4cqw; padding: .6cqw 1.6cqw; border-radius: 1.2cqw; font-size: 3.2cqw; line-height: 1.5; }
+.piece-keys b { color: var(--ink-2); font-size: 2.8cqw; font-weight: 600; }
+
+/* The lock screen for a moment: the time over the dimmed, blurred wallpaper */
+.piece-lock {
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .4cqw;
+  background: rgba(14, 16, 24, .62);
+  backdrop-filter: blur(1.8cqw);
+  -webkit-backdrop-filter: blur(1.8cqw);
+  color: #fff;
+}
+
+.piece-lock svg { width: 3.4cqw; height: 3.4cqw; margin-bottom: 1cqw; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.piece-lock strong { font: 600 11cqw/1 var(--font-display); letter-spacing: -.02em; }
+.piece-lock span { font-size: 2.4cqw; font-weight: 550; opacity: .9; }
+
+/* Somebody's other apps: plain windows, no app in particular */
+.piece-appwin {
+  aspect-ratio: 4 / 3;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.6cqw;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 1.4cqw 4cqw -1cqw rgba(0, 0, 0, .35);
+}
+
+.aw-bar { display: flex; justify-content: flex-end; gap: 2.6cqw; flex: 0 0 auto; height: 5.4cqw; padding: 0 2.6cqw; align-items: center; background: var(--surface-2); box-shadow: inset 0 -1px 0 var(--line); }
+.aw-bar b { width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: var(--line-2); }
+.aw-lines { display: grid; align-content: start; gap: 1.7cqw; padding: 3.4cqw 3.6cqw; }
+.aw-lines i { display: block; height: 1.4cqw; border-radius: .7cqw; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); }
+.aw-lines i:first-child { width: 46%; height: 2.4cqw; margin-bottom: 1cqw; background: var(--line-2); }
+.aw-lines i:nth-child(3n) { width: 78%; }
+.aw-lines i:nth-child(4n) { width: 88%; }
+.aw-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4cqw; padding: 2.6cqw; flex: 1; }
+.aw-tiles i { border-radius: 1cqw; background: linear-gradient(150deg, color-mix(in srgb, var(--app) 30%, var(--surface-2)), var(--fill)); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* SideNote's handle, glowing at the right edge where the pointer aims */
+.piece-handle {
+  width: 1.1cqw;
+  height: 7.9cqw;
+  border-radius: .55cqw;
+  transform: translateY(-50%);
+  background: var(--app);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), 0 0 14px color-mix(in srgb, var(--app) 70%, transparent);
+  opacity: .55;
+}
+
+/* The mouse pointer; its tip sits exactly at the piece's x, y */
+.piece-cursor { z-index: 5; width: 4cqw; height: 4cqw; margin: -.55cqw 0 0 -.9cqw; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
+.piece-cursor svg { display: block; width: 100%; height: 100%; }
+
+/* The ring a click leaves */
+.piece-cursor.move-click::before {
+  content: "";
+  position: absolute;
+  left: .9cqw;
+  top: .55cqw;
+  width: 6.2cqw;
+  height: 6.2cqw;
+  margin: -3.1cqw 0 0 -3.1cqw;
+  border: 2px solid color-mix(in srgb, #fff 80%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.scene-taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7.2%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: 0 -1px 0 var(--line);
+}
+
+/* A taskbar row, as on a real Windows desktop: buttons in the middle for the
+   windows that are open (an app's icon, or a plain one for somebody's other
+   apps), and the tray by the clock, where Margine's apps actually live.
+   The home pictures stack one row per picture and show the one for the
+   picture showing (.tb-set.on); a tour has its own row in every step. */
+.tb-icons { position: absolute; inset: 0; display: grid; grid-template-rows: 100%; }
+.tb-set { grid-area: 1 / 1; opacity: 0; transition: opacity 1.1s var(--ease); }
+.tb-set.on { opacity: 1; }
+
+.tb-row { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-rows: 100%; align-items: center; height: 100%; padding: 0 2.2%; }
+.tb-buttons { grid-column: 2; display: flex; align-items: center; gap: clamp(8px, 1.5vw, 18px); height: 56%; }
+.tb-buttons img, .tb-app { display: block; height: 100%; width: auto; aspect-ratio: 1; }
+.tb-tray { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: clamp(4px, .6vw, 8px); height: 34%; }
+.tb-tray img { height: 100%; width: auto; }
+.tb-clock { margin-left: .5em; color: var(--ink-2); font-size: clamp(9px, 1.05vw, 13px); font-weight: 550; line-height: 1; }
+
+/* Somebody's other apps on the taskbar: a page, and a photo viewer */
+.tb-app { border-radius: 24%; box-shadow: inset 0 0 0 1px var(--line); }
+.tb-doc { background: linear-gradient(var(--line-2), var(--line-2)) 50% 32% / 56% 9% no-repeat, linear-gradient(var(--line-2), var(--line-2)) 50% 52% / 56% 9% no-repeat, linear-gradient(var(--line-2), var(--line-2)) 38% 72% / 32% 9% no-repeat, var(--surface); }
+.tb-photos { background: radial-gradient(circle at 70% 30%, #F7D27A 0 16%, transparent 17%), linear-gradient(160deg, #8FB8E8, #5E86C9 60%, #4C9A73 61%); }
+
+/* In a tour the taskbar is part of each step, so a full-screen break or the
+   lock screen can cover it, as they do on a real screen */
+.tour-taskbar { z-index: 1; }
+.tour-taskbar > .tb-row { position: absolute; inset: 0; }
+.tour-taskbar .tb-buttons { gap: 2cqw; }
+.tour-taskbar .tb-tray { gap: .9cqw; }
+.tour-taskbar .tb-clock { font-size: 1.9cqw; }
+
+/* Each time a picture or tour step shows, its pieces make their entrance,
+   each at its own moment (--d). site.js replays them every time. The step
+   that just ended (.leaving) keeps its pieces as they finished, so nothing
+   jumps back (a closed window, the lock screen, the pointer) as it goes. */
+[data-slide]:is(.on, .leaving) > .piece { animation: settle 1s var(--spring) var(--d, .3s) both; }
+[data-slide]:is(.on, .leaving) > .piece-edge { animation: slide-in 1.1s var(--spring) var(--d, .3s) both; }
+[data-slide]:is(.on, .leaving) > .piece-full { animation: fade-in 1.3s var(--ease) var(--d, .3s) both; }
+[data-slide]:is(.on, .leaving) > .piece-drop { animation: drop-in .9s var(--spring) var(--d, .3s) both; }
+[data-slide]:is(.on, .leaving) > .piece-handle { animation: handle-hit 1.9s var(--ease) var(--d, .2s) both; }
+[data-slide]:is(.on, .leaving) > .piece-cursor.move-hit { animation: cursor-hit 1.9s var(--ease) var(--d, .2s) both; }
+[data-slide]:is(.on, .leaving) > .piece-cursor.move-click { animation: cursor-click 1.3s var(--ease) var(--d, .2s) both; }
+[data-slide]:is(.on, .leaving) > .piece-cursor.move-click::before { animation: click-ring .6s var(--ease) calc(var(--d, .2s) + .86s) both; }
+/* Already there from the step before; slides back out; glides across */
+[data-slide]:is(.on, .leaving) > .piece.enter-none { animation: none; }
+[data-slide]:is(.on, .leaving) > .piece.enter-out { animation: slide-out .75s cubic-bezier(.55, 0, .75, .2) var(--d, .6s) both; }
+[data-slide]:is(.on, .leaving) > .piece.enter-move { animation: glide 1.1s var(--spring) var(--d, .3s) both; }
+/* A window minimising down to the taskbar */
+[data-slide]:is(.on, .leaving) > .piece.enter-min { transform-origin: 50% 100%; animation: minimise .55s cubic-bezier(.5, 0, .8, .4) var(--d, .5s) both; }
+/* Each frame of a flip-book appears at its own moment */
+[data-slide]:is(.on, .leaving) > .piece-frames > picture { animation: fade-in .16s var(--ease) var(--f, 0s) both; }
+/* ...except the break's first frame, which fades in softly, as the screen does */
+[data-slide]:is(.on, .leaving) > .frames-full > picture:first-child { animation-duration: 1.3s; }
+/* The pop-up drops in from the top */
+[data-slide]:is(.on, .leaving) > .frames-toast { animation: drop-in .9s var(--spring) var(--d, .3s) both; }
+/* Keys show for a moment; the lock screen comes, stays a moment, and goes */
+[data-slide]:is(.on, .leaving) > .piece-keys { animation: keys-flash 1.9s var(--ease) var(--d, .3s) both; }
+[data-slide]:is(.on, .leaving) > .piece-lock { animation: lock-flash 2.1s var(--ease) var(--d, .4s) both; }
+
+@keyframes settle { from { opacity: 0; translate: 0 18px; } }
+@keyframes slide-in { from { opacity: 0; translate: 45% 0; } }
+@keyframes slide-out { to { opacity: 0; translate: 60% 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes drop-in { from { opacity: 0; translate: 0 -120%; } }
+@keyframes glide { from { translate: var(--fx) var(--fy); rotate: var(--fturn); } }
+@keyframes minimise { to { opacity: 0; translate: 0 34%; scale: .18; } }
+@keyframes keys-flash { 0% { opacity: 0; scale: .9; } 14%, 78% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1; } }
+@keyframes lock-flash { 0% { opacity: 0; } 20%, 78% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rise { from { opacity: 0; translate: 0 14px; } }
+
+/* SideNote's edge, hit twice: the handle grows a little, then tall, and
+   fades as the notepad slides out over it */
+@keyframes handle-hit {
+  0%, 33% { height: 7.9cqw; opacity: .55; }
+  39%, 55% { height: 16.4cqw; opacity: .95; }
+  61%, 82% { height: 30cqw; opacity: 1; }
+  100% { height: 30cqw; opacity: 0; }
+}
+
+/* The pointer comes in, pushes against the right edge, pulls back a
+   little, pushes again, then drifts off */
+@keyframes cursor-hit {
+  0% { opacity: 0; translate: -27cqw 11cqw; }
+  10% { opacity: 1; }
+  34% { translate: 0 0; }
+  44% { translate: -2.9cqw .4cqw; }
+  56% { translate: 0 0; }
+  80% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; translate: -6.4cqw 2.5cqw; }
+}
+
+/* The pointer comes in and clicks */
+@keyframes cursor-click {
+  0% { opacity: 0; translate: 30cqw -9cqw; }
+  12% { opacity: 1; }
+  60% { translate: 0 0; scale: 1; }
+  67% { scale: .82; }
+  76% { scale: 1; }
+  100% { translate: 0 0; }
+}
+
+@keyframes click-ring {
+  from { opacity: .9; scale: .3; }
+  to { opacity: 0; scale: 1.2; }
+}
+
+/* Under the pictures, when there's more than one: dots and a pause button */
+.scene-controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 18px; }
+.scene-dots { display: flex; }
+
+.scene-dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.scene-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line-2);
+  transition: width .5s var(--spring), background .3s var(--ease);
+}
+
+.scene-dot:hover::before { background: var(--ink-3); }
+.scene-dot.on::before { width: 24px; background: var(--ink); }
+
+.player-pause {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.player-pause:hover { background: var(--fill); color: var(--ink); }
+.player-pause svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.player-pause .i-play { display: none; }
+.paused .player-pause .i-play { display: block; }
+.paused .player-pause .i-pause { display: none; }
+
+.reveal-now { animation: rise .9s var(--spring) both; }
+.hero-copy > :nth-child(2) { animation-delay: .06s; }
+.hero-copy > :nth-child(3) { animation-delay: .12s; }
+.hero-copy > :nth-child(4) { animation-delay: .18s; }
+.hero-copy > :nth-child(5) { animation-delay: .24s; }
+.scene.reveal-now { animation-delay: .22s; }
+
+/* Scroll reveal (site.js). Without JavaScript everything simply shows. */
+.js .reveal { opacity: 0; translate: 0 22px; transition: opacity .7s var(--ease), translate .9s var(--spring); }
+.js .reveal.in { opacity: 1; translate: 0 0; }
+
+/* ------------------------------------------------------------ sections */
+
+.section { padding: 112px 0; }
+
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
+
+.section-title {
+  margin: 0;
+  font: 700 clamp(30px, 3.6vw, 42px)/1.12 var(--font-display);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.section-sub { margin: 0; color: var(--ink-2); font-size: 17px; }
+
+/* ------------------------------------------------------------ app cards */
+
+/* Grows with the family: as many columns as fit */
+/* Four across on wide screens, two by two below that, one on phones: rows
+   that always fill, however many apps there are. The "More on the way"
+   card comes last, and stretches over whatever its row has left (see the
+   end of this section), so a row never ends in a gap. */
+.app-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; container-type: inline-size; }
+@media (max-width: 1127px) { .app-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .app-cards { grid-template-columns: minmax(0, 1fr); } }
+
+.app-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-card);
+  text-decoration: none;
+  transition: transform .5s var(--spring), box-shadow .35s var(--ease), opacity .7s var(--ease), translate .9s var(--spring);
+}
+
+.app-card:hover { transform: translateY(-6px); box-shadow: inset 0 0 0 1px var(--line), var(--shadow-lift); }
+
+/* The app on a little screen with the desktop wallpaper, the same on every
+   card. The screen sits 10px in from the card's edges, its corners rounded
+   to match the card's (24 - 10), and shows each app whole. */
+.card-media { position: relative; aspect-ratio: 16 / 10.5; }
+
+.card-screen {
+  position: absolute;
+  inset: 10px 10px 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 14px;
+}
+
+/* A hairline round the screen, above the pictures, so its edge stays crisp
+   on light and dark cards alike */
+.card-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent);
+  pointer-events: none;
+}
+
+/* Sized by the screen's height, so every app keeps the same place at any
+   card width */
+.card-screen picture { position: absolute; transition: translate .6s var(--spring); }
+.card-screen img { width: 100%; height: 100%; }
+
+/* SideNote: its panel against the right edge (the picture has 32px of
+   shadow room round the panel, so the panel itself ends ~4% from the edge).
+   Pointing at the card slides it out a little further. */
+.cs-side picture { height: 92%; aspect-ratio: 760 / 1200; top: 4%; right: 1.5%; }
+.cs-side img { filter: drop-shadow(-6px 10px 18px rgba(0, 10, 40, .35)); }
+.app-card:hover .cs-side picture { translate: -6px 0; }
+
+/* A window (EyeTimer): in the middle, lifted when pointed at */
+.cs-window picture { height: 80%; aspect-ratio: 720 / 960; top: 10%; left: 50%; transform: translateX(-50%); }
+.cs-window img { border-radius: 6px; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .18), 0 14px 30px -10px rgba(0, 10, 40, .55); }
+.app-card:hover .cs-window picture { translate: 0 -5px; }
+
+/* WallNote: three notes spread across the wallpaper at different heights,
+   none covering another, each lifting in turn when pointed at */
+.cs-note { width: 27%; aspect-ratio: 560 / 520; }
+.cs-note img { border-radius: 5px; box-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 10px 22px -10px rgba(0, 10, 40, .5); }
+.cs-note-1 { left: 6.5%; top: 13%; }
+.cs-note-2 { left: 36.5%; top: 34%; }
+.cs-note-3 { left: 66.5%; top: 17%; }
+.card-screen .cs-note-2 { transition-delay: .04s; }
+.card-screen .cs-note-3 { transition-delay: .08s; }
+.app-card:hover .cs-note { translate: 0 -5px; }
+
+.card-body { display: flex; flex-direction: column; flex: 1; padding: 22px 24px 24px; }
+.card-title { display: flex; align-items: center; gap: 12px; }
+.card-title img { width: 40px; height: 40px; }
+.card-title h3 { margin: 0; font: 650 21px/1.2 var(--font-display); letter-spacing: -.015em; }
+.card-body p { margin: 10px 0 0; color: var(--ink-2); font-size: 15.5px; }
+
+/* The name's link covers the whole card, so a click anywhere opens the
+   app's page; the Download button sits above it */
+.card-link { text-decoration: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.card-link:focus-visible { outline: none; }
+.card-link:focus-visible::after { outline: 2.5px solid color-mix(in srgb, var(--champagne) 75%, transparent); outline-offset: 3px; border-radius: 24px; }
+
+/* Always a button's height, so a card without one ("More on the way") lines
+   its link up with the others */
+.card-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; margin-top: auto; padding-top: 22px; }
+/* One action per card, the full width of it: nothing left hanging beside it,
+   and the biggest possible target */
+.card-actions .btn { position: relative; z-index: 2; flex: 1; }
+
+/* "Suggest an idea": the same shape, as an outline, the quieter option */
+.btn-card-ghost {
+  height: 40px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 15px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: transform .25s var(--spring), background .2s var(--ease), box-shadow .4s var(--ease);
+}
+
+.btn-card-ghost:hover { background: var(--fill); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent); }
+
+/* Download on a card: one solid button, the same on every card, so the eye
+   learns it once and finds it instantly. The app's colour stays in its
+   picture and icon, and comes back as a soft glow when you point at it. */
+.btn-card {
+  height: 40px;
+  padding: 0 17px 0 15px;
+  gap: 8px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 15px;
+  /* The glow is already here, just see-through: a shadow can only fade into
+     one with the same layers in the same order, so the hover below only
+     changes its colour */
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .16), 0 12px 26px -10px transparent, inset 0 1px 0 rgba(255, 255, 255, .1);
+  transition: transform .25s var(--spring), box-shadow .6s cubic-bezier(.4, 0, .25, 1), background .45s cubic-bezier(.4, 0, .25, 1);
+}
+
+.btn-card svg { width: 17px; height: 17px; transition: translate .4s var(--spring); }
+
+.btn-card:hover {
+  background: color-mix(in srgb, var(--ink) 86%, var(--app));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .16), 0 12px 26px -10px color-mix(in srgb, var(--app) 85%, transparent), inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+
+/* The arrow dips, as if the file were already on its way */
+.btn-card:hover svg { translate: 0 1.5px; }
+
+
+/* "More on the way": a card like the others, but quieter (no shadow, no
+   lift, since only its button does anything) */
+.app-card-coming, .app-card-coming:hover { transform: none; box-shadow: inset 0 0 0 1px var(--line); }
+
+/* No icon beside its title, so the title row keeps an icon's height: the
+   title and text line up with the app cards' beside it */
+.app-card-coming .card-title { min-height: 40px; }
+
+/* Its screen: the next app being designed. A dotted canvas with a soft
+   champagne glow (no wallpaper: it isn't on anyone's desktop yet) */
+.cs-coming {
+  container-type: size;
+  background:
+    radial-gradient(ellipse 58% 62% at 50% 50%, color-mix(in srgb, var(--champagne) 15%, transparent), transparent 72%),
+    var(--surface-2);
+}
+
+.cs-coming::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 17%, transparent) 1px, transparent 1.6px) center / 14px 14px;
+  -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 35%, transparent 90%);
+          mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 35%, transparent 90%);
+}
+
+/* The empty window, in the middle, sized by the screen's height (cqh) so it
+   fits a screen of any shape; its insides are drawn in proportion to it
+   (cqw). Pointing at the card drags its corner out a little: it grows from
+   the top left, and the selection and pointer go with it. */
+.next-win {
+  position: absolute;
+  left: calc(50cqw - 34.667cqh);
+  top: 24cqh;
+  height: 52cqh;
+  aspect-ratio: 4 / 3;
+  container-type: inline-size;
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line-2), 0 18px 32px -16px rgba(0, 0, 0, .4);
+  transition: height .8s var(--spring);
+}
+
+.app-card-coming:hover .next-win { height: 57cqh; }
+
+/* On the dark canvas the window is a shade lighter, so it stands out */
+@media (prefers-color-scheme: dark) {
+  .next-win { background: color-mix(in srgb, var(--surface) 90%, var(--ink)); }
+  .nw-bar { background: color-mix(in srgb, var(--surface) 95%, var(--ink)); }
+}
+
+.nw-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 3.4cqw;
+  height: 11cqw;
+  padding: 0 5cqw;
+  border-radius: 7px 7px 0 0;
+  background: var(--surface-2);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.nw-bar b { width: 2.6cqw; height: 2.6cqw; border-radius: 50%; background: var(--line-2); }
+
+/* Where the new app's icon will go: a tile with a plus */
+.nw-icon {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: 24cqw;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 28%;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--champagne) 26%, var(--surface)), color-mix(in srgb, var(--champagne) 12%, var(--surface)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--champagne) 45%, transparent);
+}
+
+.nw-icon::before, .nw-icon::after {
+  content: "";
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  top: 50%;
+  height: 1.6cqw;
+  min-height: 1.5px;
+  translate: 0 -50%;
+  border-radius: 1px;
+  background: var(--champagne);
+}
+.nw-icon::after { rotate: 90deg; }
+
+/* ...and its name and a line about it, still to be written */
+.nw-line {
+  position: absolute;
+  left: 50%;
+  top: 59%;
+  width: 46cqw;
+  height: 4cqw;
+  translate: -50% 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+.nw-line-2 { top: 68.5%; width: 30cqw; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+
+/* The selection frame round it, with a handle at each corner */
+.nw-select {
+  position: absolute;
+  inset: -5px;
+  border: 1px solid color-mix(in srgb, var(--champagne) 80%, transparent);
+  border-radius: 3px;
+}
+
+.nw-select i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--champagne);
+  border-radius: 1.5px;
+  background: var(--surface);
+}
+.nw-select i:nth-child(1) { left: -4px; top: -4px; }
+.nw-select i:nth-child(2) { right: -4px; top: -4px; }
+.nw-select i:nth-child(3) { left: -4px; bottom: -4px; }
+.nw-select i:nth-child(4) { right: -4px; bottom: -4px; }
+
+/* The pointer on the bottom right handle */
+.nw-cursor {
+  position: absolute;
+  left: calc(100% + 5px - 10px);
+  top: calc(100% + 5px - 10px);
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3));
+}
+.nw-cursor svg { display: block; width: 100%; height: 100%; }
+
+/* "More on the way" filling the rest of its row. It is the cards' last
+   child, so its place in the row follows from its position:
+   - alone in its row: a wide strip, its screen on the left and the words
+     beside it;
+   - beside app cards (on an app's page, after the other apps): stretched
+     over the spare columns but laid out like them, its screen the same
+     height as theirs, so the titles, text and buttons line up across the
+     row. The sizes come from the row's width (cqw of .app-cards). */
+@media (min-width: 1128px) {
+  .app-card-coming:nth-child(4n + 1) { grid-column: 1 / -1; flex-direction: row; }
+  .app-card-coming:nth-child(4n + 2) { grid-column: span 3; }
+  .app-card-coming:nth-child(4n + 3) { grid-column: span 2; }
+  .app-card-coming:is(:nth-child(4n + 2), :nth-child(4n + 3)) .card-media { aspect-ratio: auto; height: calc((100cqw - 60px) / 4 * 10.5 / 16); }
+  .app-card-coming:is(:nth-child(4n + 2), :nth-child(4n + 3)) .card-actions .btn { flex: 0 1 calc((100cqw - 60px) / 4 - 48px); }
+}
+
+@media (min-width: 600px) and (max-width: 1127px) {
+  .app-card-coming:nth-child(2n + 1) { grid-column: 1 / -1; flex-direction: row; }
+}
+
+.app-card-coming { --strip-media: min(38%, 300px); }
+
+@media (min-width: 1128px) {
+  .app-card-coming:nth-child(4n + 1) .card-media { flex: 0 0 var(--strip-media); aspect-ratio: auto; min-height: 220px; }
+  .app-card-coming:nth-child(4n + 1) .card-screen { inset: 10px; }
+  .app-card-coming:nth-child(4n + 1) .card-body { justify-content: center; padding: 28px 32px 28px 8px; }
+  .app-card-coming:nth-child(4n + 1) .card-actions { margin-top: 0; }
+  .app-card-coming:nth-child(4n + 1) .card-actions .btn { flex: 0 1 260px; }
+}
+
+@media (min-width: 600px) and (max-width: 1127px) {
+  .app-card-coming:nth-child(2n + 1) .card-media { flex: 0 0 var(--strip-media); aspect-ratio: auto; min-height: 220px; }
+  .app-card-coming:nth-child(2n + 1) .card-screen { inset: 10px; }
+  .app-card-coming:nth-child(2n + 1) .card-body { justify-content: center; padding: 28px 32px 28px 8px; }
+  .app-card-coming:nth-child(2n + 1) .card-actions { margin-top: 0; }
+  .app-card-coming:nth-child(2n + 1) .card-actions .btn { flex: 0 1 260px; }
+}
+
+/* ------------------------------------------------------------ about */
+
+.about { border-top: 1px solid var(--line); }
+
+.about-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 72px; align-items: center; }
+
+.about-text { margin: 20px 0 0; color: var(--ink-2); font-size: 19px; line-height: 1.65; text-wrap: pretty; }
+.about-text em { color: var(--ink); font-style: normal; font-weight: 650; }
+
+.principles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.principle {
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-card);
+}
+
+.principle-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--champagne) 14%, transparent);
+  color: var(--champagne);
+}
+
+.principle-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.principle h3 { margin: 0 0 6px; font: 650 17px/1.3 var(--font-display); }
+.principle p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+.principle:nth-child(2) { transition-delay: .06s; }
+.principle:nth-child(3) { transition-delay: .12s; }
+.principle:nth-child(4) { transition-delay: .18s; }
+
+/* ------------------------------------------------------------ closing band */
+
+.closing { padding: 0 0 112px; }
+
+/* The logo's own world: near-black with champagne light */
+.closing-band {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  padding: 72px 24px;
+  border-radius: 32px;
+  text-align: center;
+  color: #F3EFE9;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(210, 192, 154, .22), transparent 60%),
+    radial-gradient(ellipse at 50% 120%, rgba(210, 192, 154, .10), transparent 60%),
+    var(--night);
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 220, .08), var(--shadow-lift);
+}
+
+.closing-band img { width: 56px; height: 56px; }
+
+.closing-band h2 {
+  margin: 0;
+  font: 700 clamp(28px, 4vw, 46px)/1.1 var(--font-display);
+  letter-spacing: -.03em;
+}
+
+/* ------------------------------------------------------------ app page */
+
+.app-hero { padding: 40px 0 104px; }
+
+.app-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 72px; align-items: center; }
+
+/* Back to the home page: a small soft button (a filled chip with a hairline
+   edge), its arrow nudging back on hover, as "See the apps" nudges down */
+.back-link {
+  margin-bottom: 28px;
+  padding: 0 16px 0 12px;
+  color: var(--ink);
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.back-link:hover { background: color-mix(in srgb, var(--fill) 100%, var(--ink) 6%); }
+.back-link .arrow-back { transition: translate .4s var(--spring); }
+.back-link:hover .arrow-back { translate: -3px 0; }
+
+.app-title { display: flex; align-items: center; gap: 18px; }
+.app-title img { width: 72px; height: 72px; }
+
+.app-title h1 { margin: 0; font: 700 clamp(44px, 5.6vw, 70px)/1 var(--font-display); letter-spacing: -.035em; }
+
+.app-tagline { margin: 22px 0 0; font: 600 clamp(20px, 2vw, 24px)/1.35 var(--font-display); letter-spacing: -.01em; text-wrap: balance; }
+.app-lede { margin: 14px 0 0; color: var(--ink-2); font-size: 18px; line-height: 1.6; max-width: 32em; text-wrap: pretty; }
+
+.app-hero-copy > :nth-child(2) { animation-delay: .04s; }
+.app-hero-copy > :nth-child(3) { animation-delay: .08s; }
+.app-hero-copy > :nth-child(4) { animation-delay: .12s; }
+.app-hero-copy > :nth-child(5) { animation-delay: .16s; }
+.app-hero-visual { animation-delay: .2s; }
+
+.download { margin-top: 34px; }
+.download-meta { margin: 12px 0 0; color: var(--ink-3); font-size: 14px; }
+
+/* Only for visitors who aren't on Windows (site.js) */
+.platform-hint { display: none; }
+
+.not-windows .platform-hint {
+  display: block;
+  max-width: 26em;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* The screenshot panels */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 420px;
+  padding: 44px;
+  border-radius: 30px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 22% 12%, color-mix(in srgb, var(--app) var(--tint, 24%), transparent), transparent 60%),
+    radial-gradient(circle at 92% 96%, color-mix(in srgb, var(--app) calc(var(--tint, 24%) * .6), transparent), transparent 55%),
+    var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+@media (prefers-color-scheme: dark) { .stage, .card-media, .get-card { --tint: 15%; } }
+
+.fit-side picture { width: min(330px, 78%); }
+.fit-side img { filter: drop-shadow(0 26px 44px rgba(0,0,0,.25)); }
+.fit-window picture { width: 100%; }
+.fit-window img { border-radius: 16px; box-shadow: var(--shadow-shot); }
+.fit-window-sm picture { width: min(330px, 72%); }
+.fit-window-sm img { border-radius: 12px; box-shadow: var(--shadow-shot); }
+.fit-screen picture { width: 100%; }
+.fit-screen img { border-radius: 14px; box-shadow: var(--shadow-shot); }
+.stage.fit-toast { min-height: 340px; padding: 28px 12px; }
+.fit-toast picture { width: min(600px, 112%); }
+
+/* The tour at the top of an app's page: a little desktop where the app
+   shows its main moves in a loop, a caption saying what's happening, and a
+   bar of steps that fill as they play */
+.tour { display: grid; gap: 14px; }
+
+.tour-screen {
+  position: relative;
+  /* Everything inside sizes itself in cqw (1% of this screen's width), so
+     the whole scene shrinks like a picture on a phone */
+  container-type: inline-size;
+  aspect-ratio: 5 / 4;
+  border-radius: 28px;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-lift);
+}
+
+.tour-screen .wall-bg { opacity: .92; }
+/* Changing step: the new step is there at once, underneath, and the step
+   that ended fades away on top of it. What the two share (the notes, the
+   windows) is solid in both, so it never blinks; only what's gone fades,
+   and only what's new comes in. The ending step's taskbar steps aside at
+   once, so the two never stack. */
+.tour-slide { position: absolute; inset: 0; opacity: 0; }
+.tour-slide.on { opacity: 1; z-index: 1; }
+.tour-slide.leaving { z-index: 2; animation: step-away .4s var(--ease) both; }
+.tour-slide.leaving .tour-taskbar { visibility: hidden; }
+@keyframes step-away { from { opacity: 1; } to { opacity: 0; } }
+
+.tour-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; padding: 0 2px 0 4px; }
+.tour-caption { margin: 0; font: 600 17px/1.35 var(--font-display); letter-spacing: -.01em; }
+
+.tour-steps { display: flex; gap: 6px; padding: 0 4px; }
+
+.tour-step {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.tour-step span { position: relative; height: 4px; border-radius: 2px; overflow: hidden; background: var(--line-2); transition: background .2s var(--ease); }
+.tour-step:hover span { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+
+.tour-step span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--app);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.tour-step.done span::after { transform: scaleX(1); }
+.tour-step.on span::after { animation: fill var(--ms) linear both; }
+.held .tour-step.on span::after { animation-play-state: paused; }
+@keyframes fill { to { transform: scaleX(1); } }
+
+/* SideNote at the screen's edge, its handle glowing */
+.stage.fit-edge, .stage.fit-wall { aspect-ratio: 5 / 4; min-height: 0; padding: 0; }
+.stage.fit-edge { container-type: inline-size; }
+.fit-edge .wall-bg, .fit-wall .wall-bg { opacity: .9; }
+
+/* The pointer, resting against the right edge beside the handle */
+.edge-cursor { position: absolute; right: 2.2%; top: 44%; width: 4.4cqw; height: 4.4cqw; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
+.edge-cursor svg { display: block; width: 100%; height: 100%; }
+
+.edge-handle {
+  position: absolute;
+  right: 1.4%;
+  top: 50%;
+  width: 6px;
+  height: 120px;
+  margin-top: -60px;
+  border-radius: 3px;
+  background: var(--app);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 0 14px color-mix(in srgb, var(--app) 70%, transparent);
+  animation: handle 3.2s var(--ease) infinite;
+}
+
+@keyframes handle {
+  0%, 100% { height: 54px; margin-top: -27px; opacity: .55; }
+  40%, 60% { height: 140px; margin-top: -70px; opacity: 1; }
+}
+
+/* WallNote notes on a wallpaper */
+.fit-wall picture { position: absolute; width: 34%; }
+.fit-wall img { border-radius: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 16px 30px -12px rgba(0,0,0,.4); }
+.wall-note.w1 { left: 8%; top: 9%; }
+.wall-note.w2 { left: 54%; top: 9%; }
+.wall-note.w3 { left: 8%; top: 53%; }
+.wall-note.w4 { left: 54%; top: 53%; }
+
+/* A WallNote stack, large on the wallpaper */
+.fit-wall .stack-note { left: 27%; top: 15%; width: 46%; }
+.fit-wall .stack-note img { border-radius: 0; box-shadow: none; filter: drop-shadow(0 16px 26px rgba(0,0,0,.3)); }
+
+/* EyeTimer staying quiet */
+/* EyeTimer's quiet moments, told as a short timeline */
+.timeline { width: min(400px, 100%); }
+.timeline ol { position: relative; display: grid; gap: 26px; margin: 0; padding: 0; list-style: none; }
+.timeline ol::before { content: ""; position: absolute; left: 20px; top: 22px; bottom: 22px; width: 2px; border-radius: 1px; background: color-mix(in srgb, var(--app) 35%, transparent); }
+.timeline li, .tl-aside { position: relative; display: flex; align-items: center; gap: 16px; }
+.tl-dot { display: grid; place-items: center; flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--app) 55%, transparent); color: color-mix(in srgb, var(--app) 80%, var(--ink)); }
+.tl-dot svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.timeline strong { display: block; color: var(--ink); font-size: 15.5px; font-weight: 650; }
+.timeline li span:last-child, .tl-aside span:last-child { color: var(--ink-2); font-size: 14.5px; line-height: 1.45; }
+.tl-aside { margin: 30px 0 0; padding-top: 22px; border-top: 1px solid var(--line); }
+
+/* Feature rows */
+.feature { padding: 88px 0; border-top: 1px solid var(--line); }
+
+.feature-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 80px; align-items: center; }
+.feature.flip .feature-copy { order: 2; }
+
+.feature-copy h2 { margin: 0; font: 700 clamp(28px, 3.2vw, 40px)/1.12 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
+.feature-copy p { margin: 18px 0 0; color: var(--ink-2); font-size: 18px; line-height: 1.65; max-width: 30em; text-wrap: pretty; }
+.feature-visual { transition-delay: .08s; }
+
+/* Get it: the download again, beside the three install steps */
+.get { border-top: 1px solid var(--line); }
+
+.get-card {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 56px;
+  align-items: center;
+  padding: 56px;
+  border-radius: 32px;
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--app) var(--tint, 22%), transparent), transparent 55%),
+    var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-card);
+}
+
+.get-main img { width: 64px; height: 64px; margin-bottom: 20px; }
+.get-sub { margin: 10px 0 28px; color: var(--ink-2); font-size: 17px; }
+
+/* Numbered steps, used here and in the install window */
+.steps { display: grid; gap: 22px; margin: 0; padding: 0; list-style: none; }
+.steps li { display: flex; gap: 16px; }
+
+.step-n {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--app) 16%, transparent);
+  color: color-mix(in srgb, var(--app) 62%, var(--ink));
+  font: 700 15px/1 var(--font-display);
+}
+
+.steps h3 { margin: 5px 0 4px; font: 650 17px/1.3 var(--font-display); }
+.steps p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.6; }
+.steps strong { color: var(--ink); font-weight: 600; word-break: break-word; }
+.steps em, .fact em { color: var(--ink); font-style: normal; font-weight: 600; }
+
+/* Good to know, quietly underneath */
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 48px; padding: 0 8px; }
+.fact h3 { margin: 0 0 6px; font: 650 16px/1.3 var(--font-display); }
+.fact p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+
+/* ------------------------------------------------------------ install window */
+
+/* Opens over the page as a download starts (site.js): what to do next */
+.install {
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 32px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 0 40px 90px -20px rgba(0, 0, 0, .45);
+  overscroll-behavior: contain;
+}
+
+.install::backdrop { background: rgba(20, 16, 10, .38); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+
+.install[open] { animation: pop .45s var(--spring); }
+.install[open]::backdrop { animation: fade .3s var(--ease); }
+@keyframes pop { from { opacity: 0; scale: .94; translate: 0 10px; } }
+@keyframes fade { from { opacity: 0; } }
+
+.install form { margin: 0; }
+
+.install-x {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: background .15s var(--ease), color .15s var(--ease), transform .25s var(--spring);
+}
+
+.install-x:hover { background: var(--fill); color: var(--ink); }
+.install-x:active { transform: scale(.92); }
+.install-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.install-head { display: flex; align-items: center; gap: 16px; margin: 0 40px 28px 0; }
+.install-head img { width: 52px; height: 52px; }
+.install-head h2 { margin: 0; font: 700 22px/1.2 var(--font-display); letter-spacing: -.015em; }
+.install-head p { margin: 3px 0 0; color: var(--ink-3); font-size: 14.5px; }
+
+.install-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--line); }
+.install-foot a { color: var(--ink-2); font-size: 14.5px; }
+.install-foot a:hover { color: var(--ink); }
+
+.more-apps { border-top: 1px solid var(--line); }
+
+/* ------------------------------------------------------------ footer */
+
+.site-footer { padding: 64px 0 40px; border-top: 1px solid var(--line); }
+
+.footer-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
+
+.footer-about p { margin: 16px 0 0; max-width: 24em; color: var(--ink-2); font-size: 15px; }
+/* The contact spot every "Contact" link leads to */
+.footer-contact { margin-top: 22px; padding: 14px 16px; border-radius: 16px; background: var(--fill); max-width: 26em; }
+.footer-about .footer-contact-label { margin: 0 0 6px; color: var(--ink-2); font-size: 14.5px; }
+.footer-about .footer-mail { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; max-width: none; }
+.footer-mail a { color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none; }
+.footer-mail a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Shown only with JavaScript, which does the copying (site.js) */
+.copy-btn {
+  display: none;
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink);
+  font: 600 13.5px/1 var(--font);
+  cursor: pointer;
+  transition: background .15s var(--ease), transform .25s var(--spring);
+}
+
+.js .copy-btn { display: inline-flex; align-items: center; }
+.copy-btn:hover { background: var(--bg); }
+.copy-btn:active { transform: scale(.95); }
+
+/* Arriving from a "Contact" link, the spot glows once so it's clear where
+   you've landed */
+.footer-contact:target { animation: found 1.6s var(--ease) .35s; }
+@keyframes found {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  25% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--champagne) 45%, transparent); }
+}
+
+.footer-col h2 { margin: 4px 0 14px; color: var(--ink-3); font-size: 13px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+.footer-col ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.footer-col a { color: var(--ink-2); font-size: 15px; text-decoration: none; }
+.footer-col a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+.copyright { margin: 48px 0 0; padding-top: 24px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 14px; }
+
+/* ------------------------------------------------------------ plain pages */
+
+.page { padding: 72px 0 112px; }
+.page .wrap { max-width: 720px; }
+.page h1 { margin: 0; font: 700 clamp(36px, 4.6vw, 50px)/1.08 var(--font-display); letter-spacing: -.03em; }
+.page h2 { margin: 44px 0 10px; font: 650 22px/1.3 var(--font-display); }
+.page p, .page li { color: var(--ink-2); font-size: 17px; line-height: 1.65; }
+.page li + li { margin-top: 6px; }
+.page .updated { margin-top: 14px; color: var(--ink-3); font-size: 14.5px; }
+.not-found { min-height: 52vh; }
+.not-found .btn { margin-top: 12px; }
+
+/* ------------------------------------------------------------ small screens */
+
+@media (max-width: 960px) {
+  .about-grid, .app-hero-grid, .feature-grid, .get-card { grid-template-columns: 1fr; gap: 44px; }
+  .get-card { padding: 44px; }
+  .facts { grid-template-columns: 1fr; gap: 24px; max-width: 40em; }
+  .feature.flip .feature-copy { order: 0; }
+  .feature { padding: 72px 0; }
+  .section { padding: 88px 0; }
+  .app-hero { padding-bottom: 80px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-about { grid-column: 1 / -1; }
+}
+
+@media (max-width: 680px) {
+  .wrap { width: calc(100% - 32px); }
+  .header-row { height: 60px; }
+  .nav { gap: 0; }
+  .nav a { padding: 7px 9px; font-size: 14px; }
+  /* A phone can't install a Windows app, and the header has no room */
+  .js .header-cta { display: none; }
+  .wordmark { font-size: 13px; letter-spacing: .26em; margin-right: -.26em; }
+  .hero { padding-top: 44px; }
+  .lede, .about-text { font-size: 17px; }
+  .wide-only { display: none; }
+  .trust { gap: 8px 16px; font-size: 14px; }
+  .scene { margin-top: 44px; }
+  .scene-screen { border-radius: 16px; }
+  .principles { grid-template-columns: 1fr; }
+  .stage { min-height: 0; padding: 28px; border-radius: 22px; }
+  .get-card { padding: 32px 24px; border-radius: 24px; }
+  .facts { padding: 0; }
+  .btn-lg { width: 100%; max-width: 360px; }
+  .install { padding: 26px 22px; }
+  .install-foot { flex-direction: column-reverse; align-items: stretch; text-align: center; }
+  .closing-band { padding: 56px 20px; border-radius: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-step.on span::after { transform: scaleX(1); }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .reveal { opacity: 1; translate: none; }
+}
