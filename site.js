@@ -48,7 +48,7 @@
     });
   }
 
-  // Arriving from a Download button on an app card (apps/<id>.html#get):
+  // Arriving from a Download button on an app card (apps/<id>#get):
   // start the download here, on the app's own page, as if its big button had
   // been clicked, so the install steps open on top. The #get comes off the
   // address first, so reloading or sharing the page doesn't download again.

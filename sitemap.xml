@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://margineapps.com/</loc></url>
-  <url><loc>https://margineapps.com/apps/sidenote.html</loc></url>
-  <url><loc>https://margineapps.com/apps/wallnote.html</loc></url>
-  <url><loc>https://margineapps.com/apps/eyetimer.html</loc></url>
-  <url><loc>https://margineapps.com/privacy.html</loc></url>
+  <url><loc>https://margineapps.com/apps/sidenote</loc></url>
+  <url><loc>https://margineapps.com/apps/wallnote</loc></url>
+  <url><loc>https://margineapps.com/apps/eyetimer</loc></url>
+  <url><loc>https://margineapps.com/privacy</loc></url>
 </urlset>
