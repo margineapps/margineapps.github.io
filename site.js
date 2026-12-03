@@ -67,6 +67,20 @@
     }).observe(mainDownload);
   }
 
+  // ---------------------------------------------------------------- video
+
+  // An app's promo video: until it first plays, only its poster and the big
+  // play button show (the video's own control bar would cover the poster's
+  // words on a phone); once it plays, the button steps aside for the controls
+  document.querySelectorAll('.video-frame').forEach((frame) => {
+    const video = frame.querySelector('video');
+    const play = frame.querySelector('[data-play]');
+    if (!video || !play) return;
+    video.controls = false;
+    play.addEventListener('click', () => { video.play(); });
+    video.addEventListener('play', () => { frame.classList.add('played'); video.controls = true; });
+  });
+
   // ---------------------------------------------------------------- players
 
   // Things that play in turn: the pictures at the top of the home page (when

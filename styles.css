@@ -1216,6 +1216,50 @@ kbd {
 .timeline li span:last-child, .tl-aside span:last-child { color: var(--ink-2); font-size: 14.5px; line-height: 1.45; }
 .tl-aside { margin: 30px 0 0; padding-top: 22px; border-top: 1px solid var(--line); }
 
+/* The app's promo video, right under the top of its page (build.js
+   videoSection). The page above already leaves room, so it adds little on top */
+.app-video { padding: 0 0 104px; }
+.video-wrap { max-width: 1000px; margin-inline: auto; }
+.video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #f4f1eb;   /* the video's own paper colour, while the poster loads */
+  box-shadow: var(--shadow-lift);
+  /* A hairline edge on top of the video (an inset shadow would sit under it),
+     so its paper colour doesn't melt into the page in light mode */
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.video-frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* A big play button in the middle until the video first plays (site.js);
+   without JavaScript the video's own controls are there instead */
+.video-play {
+  display: none;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 84px;
+  height: 84px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  place-items: center;
+  background: rgba(22, 20, 18, .74);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 12px 30px -10px rgba(0,0,0,.5);
+  transition: transform .4s var(--spring), opacity .25s ease;
+}
+.video-play svg { width: 34px; height: 34px; margin-left: 4px; fill: currentColor; }
+.video-play:hover { transform: scale(1.07); }
+.video-play:focus-visible { outline: 3px solid var(--app); outline-offset: 3px; }
+.js .video-play { display: grid; }
+.video-frame.played .video-play { opacity: 0; pointer-events: none; }
+
 /* Feature rows */
 .feature { padding: 88px 0; border-top: 1px solid var(--line); }
 
@@ -1398,6 +1442,7 @@ kbd {
   .feature { padding: 72px 0; }
   .section { padding: 88px 0; }
   .app-hero { padding-bottom: 80px; }
+  .app-video { padding-bottom: 80px; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-about { grid-column: 1 / -1; }
 }
@@ -1418,6 +1463,9 @@ kbd {
   .scene-screen { border-radius: 16px; }
   .principles { grid-template-columns: 1fr; }
   .stage { min-height: 0; padding: 28px; border-radius: 22px; }
+  .video-frame { border-radius: 18px; }
+  .video-play { width: 64px; height: 64px; }
+  .video-play svg { width: 28px; height: 28px; }
   .get-card { padding: 32px 24px; border-radius: 24px; }
   .facts { padding: 0; }
   .btn-lg { width: 100%; max-width: 360px; }
